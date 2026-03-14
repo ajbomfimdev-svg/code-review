@@ -7,26 +7,22 @@ const { reports } = useQaWorkspace()
 </script>
 
 <template>
-  <section class="workspace-panel">
-    <div class="page-title-row" style="margin-bottom: 18px;">
-      <div>
-        <div class="eyebrow">Artefatos</div>
-        <h1 class="section-title" style="font-size: 2rem; margin-top: 14px;">Biblioteca de relatorios</h1>
-      </div>
-      <span class="avatar-chip">Storage-first</span>
-    </div>
+  <section class="workspace-panel" style="max-width: 800px;">
+    <h1 class="section-title section-title-xl">Relatorios</h1>
+    <p class="muted card-space-top-sm">Relatorios gerados a partir das analises.</p>
 
-    <div class="list-stack">
+    <div v-if="reports.length" class="list-stack card-space-top-lg">
       <div v-for="report in reports" :key="report.id" class="report-row">
         <div>
           <div class="label-strong">{{ report.name }}</div>
-          <div class="muted">Formato {{ report.format }} • atualizado {{ report.updatedAt }}</div>
+          <div class="muted">{{ report.format }} · {{ report.updatedAt }}</div>
         </div>
-        <div class="inline-actions">
-          <span :class="report.status === 'ready' ? 'status-chip' : 'status-chip warning'">{{ report.status }}</span>
-          <button class="button button-secondary" type="button">Abrir</button>
-        </div>
+        <span :class="report.status === 'ready' ? 'status-chip' : 'status-chip warning'">{{ report.status === 'ready' ? 'Pronto' : 'Gerando' }}</span>
       </div>
+    </div>
+
+    <div v-else class="card-space-top-lg">
+      <p class="muted">Nenhum relatorio disponivel ainda. Relatorios serao gerados automaticamente apos a conclusao das analises.</p>
     </div>
   </section>
 </template>

@@ -1,20 +1,15 @@
 <script setup lang="ts">
 const supabase = useSupabaseBrowser()
-
-const connectionLabel = computed(() => (supabase.value ? 'Supabase pronto' : 'Supabase pendente'))
-const connectionTone = computed(() => (supabase.value ? 'status-chip' : 'status-chip warning'))
+const connected = computed(() => !!supabase.value)
 </script>
 
 <template>
   <div class="topbar">
-    <div class="topbar-search">
-      <span>⌘K</span>
-      <input type="text" placeholder="Buscar analises, targets ou findings" />
-    </div>
-
+    <div />
     <div class="inline-actions">
-      <span :class="connectionTone">{{ connectionLabel }}</span>
-      <span class="avatar-chip">Workspace Fraktal</span>
+      <span :class="connected ? 'status-chip' : 'status-chip warning'" style="font-size: 0.78rem;">
+        {{ connected ? 'Conectado' : 'Offline' }}
+      </span>
     </div>
   </div>
 </template>

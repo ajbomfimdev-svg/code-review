@@ -68,6 +68,10 @@ async function handleLogin() {
           <button class="button button-primary" type="submit">{{ submitting ? 'Entrando...' : 'Entrar no app' }}</button>
           <NuxtLink to="/" class="button button-secondary">Voltar</NuxtLink>
         </div>
+
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.95rem; color: var(--color-muted, #888);">
+          Nao tem conta? <NuxtLink to="/signup" style="color: var(--color-primary, #6366f1); text-decoration: underline;">Criar conta</NuxtLink>
+        </p>
       </form>
     </section>
   </div>

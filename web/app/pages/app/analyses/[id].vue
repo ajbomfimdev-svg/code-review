@@ -9,6 +9,15 @@ const { getAnalysisById, refreshWorkspace, status } = useQaWorkspace()
 const analysis = computed(() => getAnalysisById(route.params.id as string))
 const analysisMissing = computed(() => !status.value.loading && !analysis.value)
 
+const statusLabel = computed(() => {
+  const s = analysis.value?.status
+  if (s === 'running') return 'Em execucao'
+  if (s === 'completed') return 'Concluida'
+  if (s === 'queued') return 'Na fila'
+  if (s === 'failed') return 'Falhou'
+  return s
+})
+
 onMounted(() => {
   if (!analysis.value) {
     void refreshWorkspace()
@@ -17,87 +26,60 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="split-grid">
-    <section v-if="analysis" class="detail-card detail-card-accent">
-      <div class="page-title-row card-space-bottom-lg">
+  <section class="workspace-panel" style="max-width: 900px;">
+    <NuxtLink to="/app" class="muted" style="font-size: 0.85rem; display: inline-block; margin-bottom: 1rem;">&larr; Voltar</NuxtLink>
+
+    <template v-if="analysis">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
         <div>
-          <div class="eyebrow">Detalhe da run</div>
-          <h1 class="section-title section-title-xl card-space-top">{{ analysis.targetName }}</h1>
-          <div class="section-copy card-space-top-sm">{{ analysis.summary }}</div>
+          <h1 class="section-title section-title-xl">{{ analysis.targetName }}</h1>
+          <p class="muted card-space-top-sm">{{ analysis.summary }}</p>
         </div>
-        <div class="inline-actions">
-          <span class="status-chip">{{ analysis.status }}</span>
-          <span class="avatar-chip">{{ analysis.planName }}</span>
-        </div>
-      </div>
-
-      <div class="status-inline-note card-space-bottom">
-        <span :class="status.source === 'supabase' ? 'status-chip' : 'status-chip warning'">
-          {{ status.source === 'supabase' ? 'Run vinda do Supabase' : 'Run de demonstracao' }}
-        </span>
-        <span class="muted">{{ status.error || 'A timeline muda automaticamente quando novos eventos chegam.' }}</span>
-      </div>
-
-      <div class="kpi-grid card-space-bottom-lg">
-        <div v-for="item in analysis.stats" :key="item.label" class="kpi-item">
-          <div class="muted">{{ item.label }}</div>
-          <div class="metric-value" style="font-size: 1.4rem;">{{ item.value }}</div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="status-chip">{{ statusLabel }}</span>
+          <span v-if="analysis.score" class="tag brand" style="font-size: 1.1rem; font-weight: 700;">{{ analysis.score }}</span>
         </div>
       </div>
 
-      <section class="timeline-card timeline-card-accent timeline-plain-card">
-        <div class="card-title card-title-md card-space-bottom">Linha do tempo</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px;">
+        <span class="tag">{{ analysis.targetType }}</span>
+        <span class="tag">{{ analysis.reviewType }}</span>
+        <span v-if="analysis.targetUrl" class="muted" style="font-size: 0.85rem;">{{ analysis.targetUrl }}</span>
+      </div>
+
+      <div v-if="analysis.stats.length" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; margin-top: 1.5rem;">
+        <div v-for="item in analysis.stats" :key="item.label" class="mini-panel" style="text-align: center;">
+          <div class="muted" style="font-size: 0.8rem;">{{ item.label }}</div>
+          <div style="font-size: 1.3rem; font-weight: 700; color: var(--fg);">{{ item.value }}</div>
+        </div>
+      </div>
+
+      <div v-if="analysis.timeline.length" class="card-space-top-lg">
+        <h2 class="card-title card-title-md" style="margin-bottom: 12px;">Linha do tempo</h2>
         <RunTimeline :items="analysis.timeline" />
-      </section>
-    </section>
-
-    <section v-else class="detail-card empty-state-card">
-      <div class="eyebrow">Detalhe da run</div>
-      <h1 class="section-title section-title-xl card-space-top">{{ analysisMissing ? 'Analise nao encontrada' : 'Sincronizando run' }}</h1>
-      <div class="section-copy card-space-top-sm">
-        {{ analysisMissing ? 'O ID solicitado nao apareceu nem no dataset de bootstrap nem no Supabase conectado.' : 'Aguardando o carregamento do workspace para resolver o ID informado.' }}
       </div>
-      <div class="hero-actions">
-        <button class="button button-primary" type="button" @click="refreshWorkspace">Tentar novamente</button>
-        <NuxtLink to="/app" class="button button-secondary">Voltar ao dashboard</NuxtLink>
-      </div>
-    </section>
 
-    <div class="list-stack">
-      <section class="list-card">
-        <div class="row-between card-space-bottom" style="align-items: center;">
-          <div>
-            <div class="card-title card-title-md">Achados</div>
-            <div class="muted">Recorte publicado para backlog de produto, engenharia e QA.</div>
-          </div>
-          <span class="avatar-chip">{{ analysis?.findings.length || 0 }} itens</span>
+      <div class="card-space-top-lg">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2 class="card-title card-title-md">Achados</h2>
+          <span class="muted" style="font-size: 0.85rem;">{{ analysis.findings.length }} encontrados</span>
         </div>
         <div class="finding-list">
-          <FindingPreview v-for="finding in analysis?.findings || []" :key="finding.id" :finding="finding" />
-          <div v-if="analysis && !analysis.findings.length" class="mini-panel">
-            <div class="label-strong">Nenhum finding publicado ainda</div>
-            <div class="muted">A run existe, mas ainda nao houve persistencia de achados nesta etapa.</div>
-          </div>
+          <FindingPreview v-for="finding in analysis.findings" :key="finding.id" :finding="finding" />
+          <p v-if="!analysis.findings.length" class="muted">Nenhum achado registrado ainda.</p>
         </div>
-      </section>
+      </div>
+    </template>
 
-      <section class="report-card">
-        <div class="card-title card-title-md card-space-bottom">Contexto da execucao</div>
-        <div class="summary-list">
-          <div class="mini-panel">
-            <div class="label-strong">Organizacao</div>
-            <div class="muted">{{ analysis?.organizationName || 'Sem organizacao associada' }}</div>
-          </div>
-          <div class="mini-panel">
-            <div class="label-strong">Target principal</div>
-            <div class="muted">{{ analysis?.targetUrl || 'Sem target principal' }}</div>
-          </div>
-          <div class="mini-panel">
-            <div class="label-strong">Reviewers</div>
-            <div class="muted">{{ analysis?.reviewers.join(' • ') || 'Ainda nao atribuidos' }}</div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+    <template v-else>
+      <h1 class="section-title section-title-xl">{{ analysisMissing ? 'Analise nao encontrada' : 'Carregando...' }}</h1>
+      <p class="muted card-space-top-sm">
+        {{ analysisMissing ? 'Nao foi possivel encontrar esta analise.' : 'Aguarde enquanto os dados sao carregados.' }}
+      </p>
+      <div style="margin-top: 1.5rem; display: flex; gap: 8px;">
+        <button class="button button-primary" type="button" @click="refreshWorkspace">Tentar novamente</button>
+        <NuxtLink to="/app" class="button button-secondary">Voltar</NuxtLink>
+      </div>
+    </template>
+  </section>
 </template>

@@ -3,15 +3,13 @@ definePageMeta({
   layout: 'app',
 })
 
-const { metrics, analysisList, activeAnalysis, recentFindings, reports } = useQaWorkspace()
+const { analysisList, activeAnalysis, status } = useQaWorkspace()
 
 const queueSummary = computed(() => ({
   running: analysisList.value.filter((item) => item.status === 'running').length,
-  queued: analysisList.value.filter((item) => item.status === 'queued').length,
   completed: analysisList.value.filter((item) => item.status === 'completed').length,
+  total: analysisList.value.length,
 }))
-
-const highPriorityFindings = computed(() => recentFindings.value.filter((item) => item.severity === 'high'))
 </script>
 
 <template>
@@ -19,64 +17,29 @@ const highPriorityFindings = computed(() => recentFindings.value.filter((item) =
     <section class="workspace-panel">
       <div class="page-title-row card-space-bottom-lg">
         <div>
-          <div class="eyebrow">Workspace overview</div>
-          <h1 class="section-title section-title-xl card-space-top">Operacao QA para produto digital</h1>
-          <div class="section-copy card-space-top-sm">Visao executiva da fila, da run mais sensivel e dos pontos que exigem decisao do time agora.</div>
+          <h1 class="section-title section-title-xl">Analises</h1>
+          <div class="muted card-space-top-sm">{{ queueSummary.total }} analise{{ queueSummary.total !== 1 ? 's' : '' }} &middot; {{ queueSummary.running }} em execucao &middot; {{ queueSummary.completed }} concluida{{ queueSummary.completed !== 1 ? 's' : '' }}</div>
         </div>
         <NuxtLink to="/app/analyses/new" class="button button-primary">Nova analise</NuxtLink>
       </div>
 
-      <section class="workspace-hero-panel card-space-bottom-lg">
-        <div>
-          <div class="spotlight-label">Run principal</div>
-          <div class="spotlight-title">{{ activeAnalysis.targetName }}</div>
-          <div class="spotlight-copy">{{ activeAnalysis.summary }}</div>
-
-          <div class="inline-stats card-space-top">
-            <span class="tag">{{ activeAnalysis.reviewType }}</span>
-            <span class="tag">{{ activeAnalysis.targetType }}</span>
-            <span class="tag">{{ activeAnalysis.estimate }}</span>
-          </div>
-        </div>
-
-        <div class="workspace-hero-score">
-          <div class="score-orb score-orb-compact">
-            <span class="score-orb-value">{{ activeAnalysis.score }}</span>
-            <span class="score-orb-label">score</span>
-          </div>
-          <span class="status-chip">{{ activeAnalysis.status }}</span>
-        </div>
-      </section>
-
-      <div class="metrics-grid">
-        <MetricCard v-for="metric in metrics" :key="metric.label" :metric="metric" />
+      <div v-if="!analysisList.length" class="mini-panel" style="text-align: center; padding: 3rem;">
+        <div class="section-title" style="font-size: 1.3rem; margin-bottom: 12px;">Nenhuma analise ainda</div>
+        <div class="muted" style="margin-bottom: 1.5rem;">Crie sua primeira analise informando a URL da aplicacao ou o link do repositorio GitHub.</div>
+        <NuxtLink to="/app/analyses/new" class="button button-primary">Criar primeira analise</NuxtLink>
       </div>
 
-      <div class="list-card card-space-top-lg">
-        <div class="row-between card-space-bottom" style="align-items: center;">
-          <div>
-            <div class="card-title card-title-lg">Runs recentes</div>
-            <div class="muted">Historico da organizacao com score e proximo passo.</div>
-          </div>
-          <div class="inline-actions">
-            <span class="mini-chip">{{ queueSummary.running }} em execucao</span>
-            <span class="mini-chip">{{ queueSummary.queued }} na fila</span>
-            <span class="mini-chip">{{ queueSummary.completed }} concluidas</span>
-          </div>
-        </div>
-
-        <div class="list-stack">
-          <AnalysisCard v-for="analysis in analysisList" :key="analysis.id" :analysis="analysis" />
-        </div>
+      <div v-else class="list-stack">
+        <AnalysisCard v-for="analysis in analysisList" :key="analysis.id" :analysis="analysis" />
       </div>
     </section>
 
-    <div class="list-stack">
+    <div v-if="activeAnalysis" class="list-stack">
       <section class="timeline-card timeline-card-accent">
         <div class="row-between card-space-bottom" style="align-items: center;">
           <div>
-            <div class="card-title card-title-md">Run em destaque</div>
-            <div class="muted">{{ activeAnalysis.targetName }} • {{ activeAnalysis.estimate }}</div>
+            <div class="card-title card-title-md">{{ activeAnalysis.targetName }}</div>
+            <div class="muted">{{ activeAnalysis.reviewType }} &middot; {{ activeAnalysis.estimate }}</div>
           </div>
           <span class="status-chip">{{ activeAnalysis.status }}</span>
         </div>
@@ -84,55 +47,14 @@ const highPriorityFindings = computed(() => recentFindings.value.filter((item) =
         <RunTimeline :items="activeAnalysis.timeline" />
       </section>
 
-      <section class="list-card">
+      <section v-if="activeAnalysis.findings.length" class="list-card">
         <div class="row-between card-space-bottom" style="align-items: center;">
-          <div>
-            <div class="card-title card-title-md">Achados prioritarios</div>
-            <div class="muted">Recorte inicial para backlog do time.</div>
-          </div>
-          <NuxtLink :to="`/app/analyses/${activeAnalysis.id}`" class="button button-secondary">Ver detalhe</NuxtLink>
+          <div class="card-title card-title-md">Achados recentes</div>
+          <NuxtLink :to="`/app/analyses/${activeAnalysis.id}`" class="button button-secondary">Ver tudo</NuxtLink>
         </div>
 
         <div class="finding-list">
-          <FindingPreview v-for="finding in recentFindings" :key="finding.id" :finding="finding" />
-        </div>
-      </section>
-
-      <section class="report-card report-card-ops">
-        <div class="row-between card-space-bottom" style="align-items: center;">
-          <div>
-            <div class="card-title card-title-md">Ops pulse</div>
-            <div class="muted">Sinais imediatos para priorizacao de release.</div>
-          </div>
-          <span class="avatar-chip">{{ highPriorityFindings.length }} criticos</span>
-        </div>
-
-        <div class="summary-list">
-          <div class="mini-panel">
-            <div class="label-strong">Reviewers ativos</div>
-            <div class="muted">{{ activeAnalysis.reviewers.join(' • ') }}</div>
-          </div>
-          <div class="mini-panel">
-            <div class="label-strong">Target atual</div>
-            <div class="muted">{{ activeAnalysis.targetUrl }}</div>
-          </div>
-          <div class="mini-panel">
-            <div class="label-strong">Atencao do time</div>
-            <div class="muted">{{ highPriorityFindings[0]?.title || 'Nenhum hotfix aberto nesta etapa.' }}</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="report-card">
-        <div class="card-title card-title-md card-space-bottom">Artefatos exportaveis</div>
-        <div class="list-stack">
-          <div v-for="report in reports" :key="report.id" class="report-row">
-            <div>
-              <div class="label-strong">{{ report.name }}</div>
-              <div class="muted">Atualizado {{ report.updatedAt }}</div>
-            </div>
-            <span :class="report.status === 'ready' ? 'status-chip' : 'status-chip warning'">{{ report.status }}</span>
-          </div>
+          <FindingPreview v-for="finding in activeAnalysis.findings.slice(0, 3)" :key="finding.id" :finding="finding" />
         </div>
       </section>
     </div>
