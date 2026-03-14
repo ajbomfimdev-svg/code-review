@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+._*
+Thumbs.db
+
+# IDE
+.idea/
+.fleet/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+.output/
+.nuxt/
+.nitro/
+.cache/
+.data/
+
+# Logs
+logs/
+*.log
+
+# Opensquad browser profile (contains session cookies)
+_opensquad/_browser_profile/
+
+# Opensquad investigations cache
+_opensquad/_investigations/
+
+# Playwright MCP
+.playwright-mcp/
+
+# Dashboard build
+dashboard/node_modules/
+dashboard/dist/
+
+# Web build
+web/.output/
+web/.nuxt/
+web/.nitro/
+web/.cache/
+web/.data/
+web/node_modules/
+
+# Skills node_modules
+skills/**/node_modules/
+skills/**/eval-viewer/node_modules/

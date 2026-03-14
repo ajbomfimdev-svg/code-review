@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Review — manager_farm_flutter | Fraktal Softwares</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e2e8f0; line-height: 1.6; }
+    a { color: #63b3ed; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* --- Layout --- */
+    header { background: linear-gradient(135deg, #1a1d2e 0%, #12151f 100%); border-bottom: 1px solid #2d3748; padding: 32px 48px; }
+    header h1 { font-size: 1.6rem; font-weight: 700; color: #f7fafc; margin-bottom: 4px; }
+    header .subtitle { font-size: 0.85rem; color: #718096; }
+    header .meta-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 20px; }
+    header .meta-item { font-size: 0.8rem; }
+    header .meta-item span { color: #a0aec0; display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 48px 80px; }
+
+    section { margin-bottom: 48px; }
+    h2 { font-size: 1.1rem; font-weight: 600; color: #e2e8f0; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid #2d3748; }
+    h3 { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+
+    /* --- Risk Banner --- */
+    .risk-banner { background: linear-gradient(90deg, #742a2a 0%, #1a0000 100%); border: 1px solid #fc8181; border-radius: 8px; padding: 20px 28px; margin-bottom: 36px; display: flex; align-items: center; gap: 16px; }
+    .risk-banner .icon { font-size: 2rem; }
+    .risk-banner .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #fc8181; margin-bottom: 2px; }
+    .risk-banner .value { font-size: 1.4rem; font-weight: 700; color: #fff5f5; }
+
+    /* --- Severity counters --- */
+    .counters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+    .counter { background: #1a1d2e; border: 1px solid #2d3748; border-radius: 8px; padding: 16px 24px; flex: 1; min-width: 100px; text-align: center; }
+    .counter .num { font-size: 2rem; font-weight: 700; display: block; }
+    .counter .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #718096; }
+    .counter.critical .num { color: #fc8181; }
+    .counter.high .num { color: #f6ad55; }
+    .counter.medium .num { color: #f6e05e; }
+    .counter.low .num { color: #63b3ed; }
+    .counter.info .num { color: #a0aec0; }
+
+    /* --- Badges --- */
+    .badge { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge.critical { background: #742a2a; color: #fc8181; border: 1px solid #fc8181; }
+    .badge.high { background: #7b341e; color: #f6ad55; border: 1px solid #f6ad55; }
+    .badge.medium { background: #744210; color: #f6e05e; border: 1px solid #f6e05e; }
+    .badge.low { background: #2a4365; color: #63b3ed; border: 1px solid #63b3ed; }
+    .badge.info { background: #2d3748; color: #a0aec0; border: 1px solid #4a5568; }
+
+    /* --- Finding cards --- */
+    .finding-card { background: #1a1d2e; border: 1px solid #2d3748; border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+    .finding-card.critical { border-left: 4px solid #fc8181; }
+    .finding-card.high { border-left: 4px solid #f6ad55; }
+    .finding-card.medium { border-left: 4px solid #f6e05e; }
+    .finding-card.low { border-left: 4px solid #63b3ed; }
+    .finding-card.info { border-left: 4px solid #4a5568; }
+
+    .finding-header { padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; user-select: none; }
+    .finding-header:hover { background: #1e2130; }
+    .finding-header .id-tag { font-size: 0.72rem; color: #718096; font-family: monospace; white-space: nowrap; margin-top: 2px; }
+    .finding-header .title { flex: 1; font-size: 0.95rem; font-weight: 600; color: #e2e8f0; }
+    .finding-header .chevron { color: #4a5568; font-size: 0.8rem; transition: transform 0.2s; flex-shrink: 0; margin-top: 3px; }
+    .finding-card.open .chevron { transform: rotate(180deg); }
+
+    .finding-body { display: none; padding: 0 20px 20px; border-top: 1px solid #2d3748; }
+    .finding-card.open .finding-body { display: block; }
+
+    .finding-meta { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 16px; font-size: 0.8rem; }
+    .finding-meta .meta-kv { }
+    .finding-meta .meta-kv span { color: #718096; margin-right: 4px; }
+    .finding-meta .meta-kv code { background: #0f1117; border: 1px solid #2d3748; border-radius: 3px; padding: 1px 6px; font-size: 0.78rem; color: #a0aec0; }
+
+    .section-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #718096; margin: 14px 0 6px; }
+    .finding-body p { font-size: 0.875rem; color: #a0aec0; }
+    .finding-body ul { margin-left: 16px; }
+    .finding-body ul li { font-size: 0.875rem; color: #a0aec0; margin-bottom: 4px; }
+    .finding-body ul li::marker { color: #4a5568; }
+
+    /* --- OWASP Table --- */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th { text-align: left; padding: 10px 12px; background: #12151f; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #718096; border-bottom: 1px solid #2d3748; }
+    tbody tr { border-bottom: 1px solid #1e2130; }
+    tbody tr:hover { background: #1e2130; }
+    tbody td { padding: 10px 12px; color: #a0aec0; vertical-align: top; }
+    tbody td:first-child { color: #e2e8f0; font-family: monospace; font-size: 0.8rem; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .status-findings { background: #fc8181; }
+    .status-clear { background: #68d391; }
+    .status-info { background: #f6e05e; }
+    .status-na { background: #4a5568; }
+
+    /* --- Roadmap --- */
+    .sprint { background: #1a1d2e; border: 1px solid #2d3748; border-radius: 8px; padding: 20px 24px; margin-bottom: 12px; }
+    .sprint h3 { color: #a0aec0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+    .sprint-ids { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sprint-id { font-family: monospace; font-size: 0.8rem; background: #0f1117; border: 1px solid #2d3748; border-radius: 4px; padding: 4px 10px; color: #e2e8f0; }
+    .sprint.urgent { border-left: 3px solid #fc8181; }
+    .sprint.short-term { border-left: 3px solid #f6ad55; }
+    .sprint.regular { border-left: 3px solid #63b3ed; }
+
+    /* --- Footer --- */
+    footer { text-align: center; padding: 32px; font-size: 0.75rem; color: #4a5568; border-top: 1px solid #2d3748; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Code Review &amp; Security Audit</h1>
+  <div class="subtitle">manager_farm_flutter — Gestão Agropecuária | Fraktal Softwares</div>
+  <div class="meta-grid">
+    <div class="meta-item"><span>Run ID</span>2026-03-13-224329</div>
+    <div class="meta-item"><span>Data</span>13 de março de 2026</div>
+    <div class="meta-item"><span>Escopo</span>Análise Estática (Static Analysis)</div>
+    <div class="meta-item"><span>Stack</span>Flutter / Dart ^3.10.3 · Supabase · Gemini AI</div>
+    <div class="meta-item"><span>Analista</span>Carlos Crítico</div>
+    <div class="meta-item"><span>Compilado por</span>Renata Relatório</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Risk Banner -->
+  <div class="risk-banner">
+    <div class="icon">⚠️</div>
+    <div>
+      <div class="label">Nível de Risco Geral</div>
+      <div class="value">HIGH — Requer ação imediata</div>
+    </div>
+  </div>
+
+  <!-- Summary Counters -->
+  <section>
+    <h2>Resumo Executivo</h2>
+    <div class="counters">
+      <div class="counter critical"><span class="num">1</span><span class="lbl">Critical</span></div>
+      <div class="counter high"><span class="num">2</span><span class="lbl">High</span></div>
+      <div class="counter medium"><span class="num">4</span><span class="lbl">Medium</span></div>
+      <div class="counter low"><span class="num">3</span><span class="lbl">Low</span></div>
+      <div class="counter info"><span class="num">4</span><span class="lbl">Info</span></div>
+    </div>
+    <p style="font-size:0.9rem;color:#a0aec0;max-width:760px;">
+      A análise estática do projeto <strong style="color:#e2e8f0;">manager_farm_flutter</strong> identificou <strong style="color:#e2e8f0;">14 findings</strong>,
+      incluindo uma <strong style="color:#fc8181;">vulnerabilidade crítica</strong>: uma chave de API do Gemini ativa em texto plano num arquivo não
+      ignorado pelo Git (<code style="background:#0f1117;padding:2px 6px;border-radius:3px;font-size:0.8rem;color:#fc8181;">env.json</code>).
+      Os credentials do Supabase também estão hardcoded como valores padrão no código-fonte.
+      <strong style="color:#f6ad55;">Ação imediata é necessária</strong> para revogar e rotacionar chaves antes do próximo commit ou deploy.
+    </p>
+  </section>
+
+  <!-- Findings -->
+  <section>
+    <h2>Findings Detalhados</h2>
+
+    <!-- REVIEW-001 -->
+    <div class="finding-card critical open" onclick="toggle(this)">
+      <div class="finding-header">
+        <div>
+          <div class="badge critical">Critical</div>
+        </div>
+        <div>
+          <div class="id-tag">REVIEW-001 · CWE-798 · A02:2025</div>
+          <div class="title">Hardcoded API Key em Arquivo Não Ignorado pelo Git</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>env.json</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>24 horas</code></div>
+          <div class="meta-kv"><span>OWASP:</span><code>A02 — Cryptographic Failures</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p><code style="background:#0f1117;padding:1px 5px;border-radius:3px;color:#fc8181;font-size:0.8rem;">env.json</code> contém a chave Gemini ativa
+          (<code style="background:#0f1117;padding:1px 5px;border-radius:3px;color:#fc8181;font-size:0.8rem;">AIzaSyD3jZj3Q6DlpAjqeOq4Lcumk0OwJ1ouC3I</code>)
+          em cleartext. O arquivo não está no <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.gitignore</code>, expondo o segredo no histórico Git.
+          <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">main.dart</code> também imprime confirmação da chave ao iniciar via <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">print()</code>.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Revogar imediatamente <strong>AIzaSyD3jZj3Q6DlpAjqeOq4Lcumk0OwJ1ouC3I</strong> no Google Cloud Console</li>
+          <li>Adicionar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">env.json</code> e <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">assets/.env</code> ao <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.gitignore</code></li>
+          <li>Reescrever histórico Git para remover segredos (<code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">git filter-repo</code>)</li>
+          <li>Usar apenas <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">--dart-define=GEMINI_API_KEY=...</code> em builds CI/CD</li>
+          <li>Considerar proxy server-side (Supabase Edge Function) para que a chave nunca saia do servidor</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-002 -->
+    <div class="finding-card high" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge high">High</div></div>
+        <div>
+          <div class="id-tag">REVIEW-002 · CWE-598 · A02:2025</div>
+          <div class="title">API Key Transmitida como Parâmetro de URL</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/gemini/gemini_client.dart</code></div>
+          <div class="meta-kv"><span>Linhas:</span><code>88, 221, 314</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>7 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>A chave Gemini é appendada como <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">?key=...</code> em todas as URLs de request. Exposta em logs de proxy, CDN, servidor e captura de rede via <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">adb</code>.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Substituir <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">?key=</code> pelo header <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">x-goog-api-key</code> ou <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">Authorization: Bearer</code></li>
+          <li>Aplicar nos 3 call sites em <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">gemini_client.dart</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-003 -->
+    <div class="finding-card high" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge high">High</div></div>
+        <div>
+          <div class="id-tag">REVIEW-003 · CWE-798 · A05:2025</div>
+          <div class="title">Credentials Supabase Hardcoded como Defaults no Código</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/env.dart</code></div>
+          <div class="meta-kv"><span>Linhas:</span><code>3–11</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>7 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>URL de produção Supabase (<code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">vtmidrugermwqgfhawos.supabase.co</code>) e anon key hardcoded como <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">defaultValue</code> em <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">String.fromEnvironment()</code>. Qualquer build sem <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">--dart-define</code> usa credenciais de produção.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Remover <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">defaultValue</code> de ambos <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">SUPABASE_URL</code> e <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">SUPABASE_ANON_KEY</code></li>
+          <li>Criar projeto Supabase separado para dev/staging</li>
+          <li>Fornecer credenciais exclusivamente via <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">--dart-define</code> em CI/CD</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-004 -->
+    <div class="finding-card medium" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge medium">Medium</div></div>
+        <div>
+          <div class="id-tag">REVIEW-004 · CWE-532 · A09:2025</div>
+          <div class="title">Statements print() de Debug em Código de Produção</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivos:</span><code>gemini_client.dart, main.dart</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>14 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>6 chamadas <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">print()</code> em caminhos de produção expõem diagnósticos de chamadas de API e confirmação de chave ao Logcat.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Substituir <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">print()</code> por <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">if (kDebugMode) debugPrint(...)</code></li>
+          <li>Nunca logar bodies completos de respostas HTTP</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-005 -->
+    <div class="finding-card medium" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge medium">Medium</div></div>
+        <div>
+          <div class="id-tag">REVIEW-005 · CWE-521 · A07:2025</div>
+          <div class="title">Política de Senha Fraca (mínimo 6 chars, sem complexidade)</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/screens/register_screen.dart</code></div>
+          <div class="meta-kv"><span>Linha:</span><code>81</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>14 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>Apenas mínimo de 6 caracteres é validado. Sem requisito de complexidade. Senhas trivialmente fracas como <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">aaaaaa</code> passam na validação.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Aumentar mínimo para 8 caracteres (NIST SP 800-63B)</li>
+          <li>Exigir pelo menos 1 dígito ou caractere especial</li>
+          <li>Considerar política de força de senha nativa do Supabase</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-006 -->
+    <div class="finding-card medium" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge medium">Medium</div></div>
+        <div>
+          <div class="id-tag">REVIEW-006 · CWE-312 · A02:2025</div>
+          <div class="title">Arquivos de Config Sensíveis Não Excluídos do Controle de Versão</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>.gitignore</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>24 horas</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p><code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.gitignore</code> não contém entradas para <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">env.json</code>, <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">assets/.env</code> ou qualquer padrão <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">*.env</code>. Risco de commit acidental de segredos.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Adicionar ao <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.gitignore</code>: <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">env.json</code>, <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">assets/.env</code>, <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.env</code>, <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.env.*</code></li>
+          <li>Auditar histórico Git: <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">git log --all -- env.json assets/.env</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-007 -->
+    <div class="finding-card medium" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge medium">Medium</div></div>
+        <div>
+          <div class="id-tag">REVIEW-007 · CWE-367</div>
+          <div class="title">Dados Offline sem Criptografia em Repouso</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/offline/local_store.dart</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>14 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>O banco de dados SQLite local (<code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">sqflite</code>) armazena dados agropecuários sensíveis (análises de solo, configurações) sem criptografia. Em dispositivos sem Full Disk Encryption ativo ou com root, dados podem ser extraídos.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Avaliar risco com base no perfil de usuário (agricultores em campo)</li>
+          <li>Considerar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">sqflite_sqlcipher</code> para dados mais sensíveis (análises de solo, dados pessoais)</li>
+          <li>Separar dados públicos de dados sensíveis no schema local</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-008 (formerly LOW-001 in number sequence) -->
+    <div class="finding-card low" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge low">Low</div></div>
+        <div>
+          <div class="id-tag">REVIEW-008 · CWE-404</div>
+          <div class="title">setState() sem Guarda mounted em Bloco catch</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/screens/login_screen.dart</code></div>
+          <div class="meta-kv"><span>Linha:</span><code>58–62</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>30 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>Bloco <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">catch</code> chama <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">setState()</code> sem verificar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">mounted</code>, causando <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">FlutterError</code> se o widget for descartado durante chamada assíncrona de signIn.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Adicionar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">if (mounted)</code> antes de <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">setState(() =&gt; _error = message)</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-009 -->
+    <div class="finding-card low" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge low">Low</div></div>
+        <div>
+          <div class="id-tag">REVIEW-009 · CWE-307 · A07:2025</div>
+          <div class="title">Sem Rate Limiting Client-Side na Autenticação</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/screens/login_screen.dart</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>30 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>Sem backoff exponencial ou bloqueio client-side após tentativas de login falhadas. Depende inteiramente do rate limiting server-side do Supabase.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Implementar backoff exponencial (1s, 2s, 4s) após tentativas falhadas no estado do widget</li>
+          <li>Desabilitar botão de login por 60s após 5 falhas consecutivas</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-010 -->
+    <div class="finding-card low" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge low">Low</div></div>
+        <div>
+          <div class="id-tag">REVIEW-010 · CWE-390 · A09:2025</div>
+          <div class="title">Sem Global Error Handler / Crash Reporting</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/main.dart</code></div>
+          <div class="meta-kv"><span>SLA:</span><code>30 dias</code></div>
+        </div>
+        <div class="section-label">Descrição</div>
+        <p>Nenhum <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">FlutterError.onError</code> ou <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">PlatformDispatcher.instance.onError</code> configurado. Exceções não capturadas em builds de release são silenciosamente ignoradas.</p>
+        <div class="section-label">Remediação</div>
+        <ul>
+          <li>Configurar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">FlutterError.onError</code> com Crashlytics ou Sentry</li>
+          <li>Configurar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">PlatformDispatcher.instance.onError</code> para erros fatais</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-011 -->
+    <div class="finding-card info" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge info">Info</div></div>
+        <div>
+          <div class="id-tag">REVIEW-011 · Code Smell</div>
+          <div class="title">Strings de Prompts Inline com 60+ Linhas</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/gemini/gemini_client.dart</code></div>
+          <div class="meta-kv"><span>Linhas:</span><code>100–165, 238–296</code></div>
+        </div>
+        <div class="section-label">Remediação</div>
+        <ul><li>Mover prompts para <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">assets/prompts/*.txt</code>; carregar via <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">rootBundle.loadString()</code></li></ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-012 -->
+    <div class="finding-card info" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge info">Info</div></div>
+        <div>
+          <div class="id-tag">REVIEW-012 · CWE-89 · A03:2025 — Cleared</div>
+          <div class="title">rawQuery/rawUpdate — Verificado Seguro (SQL Injection Descartado)</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/offline/local_store.dart</code></div>
+          <div class="meta-kv"><span>Linhas:</span><code>96, 347</code></div>
+        </div>
+        <p>Ambas as chamadas <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">rawQuery</code>/<code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">rawUpdate</code> usam parâmetros posicionais <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">?</code> com <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">whereArgs</code> vinculados. Nenhum risco de SQL injection confirmado.</p>
+      </div>
+    </div>
+
+    <!-- REVIEW-013 -->
+    <div class="finding-card info" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge info">Info</div></div>
+        <div>
+          <div class="id-tag">REVIEW-013 · CWE-295 · A08:2025</div>
+          <div class="title">Certificate Pinning Ausente</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivos:</span><code>supabase_bootstrap.dart, gemini_client.dart</code></div>
+        </div>
+        <p>Nem o cliente Supabase nem o cliente HTTP do Gemini implementam certificate pinning. Ataques MITM são possíveis em redes comprometidas com CA confiável.</p>
+        <div class="section-label">Remediação</div>
+        <ul><li>Avaliar risco para usuários rurais em redes potencialmente inseguras</li><li>Considerar <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">http_certificate_pinning</code> para produção</li></ul>
+      </div>
+    </div>
+
+    <!-- REVIEW-014 -->
+    <div class="finding-card info" onclick="toggle(this)">
+      <div class="finding-header">
+        <div><div class="badge info">Info</div></div>
+        <div>
+          <div class="id-tag">REVIEW-014 · CWE-390</div>
+          <div class="title">unawaited Future sem Error Handling no initState</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="finding-body">
+        <div class="finding-meta">
+          <div class="meta-kv"><span>Arquivo:</span><code>lib/main.dart</code></div>
+          <div class="meta-kv"><span>Linha:</span><code>51</code></div>
+        </div>
+        <p><code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">unawaited(syncNow(...))</code> descarta silenciosamente exceções inesperadas.</p>
+        <div class="section-label">Remediação</div>
+        <ul><li>Encadear <code style="background:#0f1117;padding:1px 5px;border-radius:3px;font-size:0.8rem;">.catchError((e) =&gt; debugPrint('Sync startup error: $e'))</code></li></ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- OWASP Coverage -->
+  <section>
+    <h2>Cobertura OWASP Top 10 (2025)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Categoria</th>
+          <th>Status</th>
+          <th>Findings</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A01:2025</td>
+          <td>Broken Access Control</td>
+          <td><span class="status-dot status-clear"></span>Limpo</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>A02:2025</td>
+          <td>Cryptographic Failures</td>
+          <td><span class="status-dot status-findings"></span>Findings</td>
+          <td>REVIEW-001, 002, 003, 006</td>
+        </tr>
+        <tr>
+          <td>A03:2025</td>
+          <td>Injection</td>
+          <td><span class="status-dot status-clear"></span>Limpo</td>
+          <td>REVIEW-012 (cleared)</td>
+        </tr>
+        <tr>
+          <td>A04:2025</td>
+          <td>Insecure Design</td>
+          <td><span class="status-dot status-clear"></span>Limpo</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>A05:2025</td>
+          <td>Security Misconfiguration</td>
+          <td><span class="status-dot status-findings"></span>Findings</td>
+          <td>REVIEW-003</td>
+        </tr>
+        <tr>
+          <td>A06:2025</td>
+          <td>Vulnerable &amp; Outdated Components</td>
+          <td><span class="status-dot status-clear"></span>Limpo</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>A07:2025</td>
+          <td>Identification &amp; Authentication Failures</td>
+          <td><span class="status-dot status-findings"></span>Findings</td>
+          <td>REVIEW-005, 009</td>
+        </tr>
+        <tr>
+          <td>A08:2025</td>
+          <td>Software &amp; Data Integrity Failures</td>
+          <td><span class="status-dot status-info"></span>Info</td>
+          <td>REVIEW-013</td>
+        </tr>
+        <tr>
+          <td>A09:2025</td>
+          <td>Security Logging &amp; Monitoring Failures</td>
+          <td><span class="status-dot status-findings"></span>Findings</td>
+          <td>REVIEW-004, 010</td>
+        </tr>
+        <tr>
+          <td>A10:2025</td>
+          <td>Server-Side Request Forgery</td>
+          <td><span class="status-dot status-clear"></span>Limpo</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Roadmap -->
+  <section>
+    <h2>Roadmap de Remediação</h2>
+    <div class="sprint urgent">
+      <h3>Sprint Urgente — 24 a 72 horas</h3>
+      <div class="sprint-ids">
+        <span class="sprint-id">REVIEW-001</span>
+        <span class="sprint-id">REVIEW-006</span>
+      </div>
+    </div>
+    <div class="sprint short-term">
+      <h3>Sprint Curto Prazo — 7 a 14 dias</h3>
+      <div class="sprint-ids">
+        <span class="sprint-id">REVIEW-002</span>
+        <span class="sprint-id">REVIEW-003</span>
+        <span class="sprint-id">REVIEW-004</span>
+        <span class="sprint-id">REVIEW-005</span>
+        <span class="sprint-id">REVIEW-007</span>
+      </div>
+    </div>
+    <div class="sprint regular">
+      <h3>Sprint Regular — 30 dias</h3>
+      <div class="sprint-ids">
+        <span class="sprint-id">REVIEW-008</span>
+        <span class="sprint-id">REVIEW-009</span>
+        <span class="sprint-id">REVIEW-010</span>
+        <span class="sprint-id">REVIEW-011</span>
+        <span class="sprint-id">REVIEW-013</span>
+        <span class="sprint-id">REVIEW-014</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Gerado por <strong>QA Squad — Code Review &amp; Security Audit</strong> · Run 2026-03-13-224329 · Fraktal Softwares
+</footer>
+
+<script>
+  function toggle(card) {
+    card.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>

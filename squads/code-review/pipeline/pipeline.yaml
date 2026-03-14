@@ -1,0 +1,61 @@
+id: code-review-pipeline
+name: "Code Review & Audit Pipeline"
+version: "2.0.0"
+
+steps:
+  - id: step-01-code-submission
+    label: "Code Submission & Scope Definition"
+    type: checkpoint
+    file: pipeline/steps/step-01-code-submission.md
+
+  - id: step-02-review-type
+    label: "Review Type Selection"
+    type: checkpoint
+    file: pipeline/steps/step-02-review-type.md
+
+  - id: step-03-static-analysis
+    label: "Static Code Analysis (Focused)"
+    type: agent
+    agent: carlos-critico
+    file: pipeline/steps/step-02-static-analysis.md
+    condition: "has_code"
+
+  - id: step-04-dynamic-testing
+    label: "Dynamic Web App Testing (Focused)"
+    type: agent
+    agent: bruno-browser
+    file: pipeline/steps/step-03-dynamic-testing.md
+    condition: "has_webapp"
+
+  - id: step-05-format-selection
+    label: "Report Format Selection"
+    type: checkpoint
+    file: pipeline/steps/step-04-format-selection.md
+
+  - id: step-06-compile-report
+    label: "Compile Focused Report"
+    type: agent
+    agent: renata-relatorio
+    file: pipeline/steps/step-05-compile-report.md
+
+  - id: step-07-review-report
+    label: "Quality Review"
+    type: agent
+    agent: vera-veredito
+    file: pipeline/steps/step-06-review-report.md
+
+  - id: step-08-final-approval
+    label: "Final Approval"
+    type: checkpoint
+    file: pipeline/steps/step-07-final-approval.md
+
+on_reject:
+  from: step-07-review-report
+  loop_to: step-06-compile-report
+  max_cycles: 3
+  on_max_cycles: escalate_to_user
+
+on_rerun:
+  from: step-08-final-approval
+  option: 3
+  loop_to: step-02-review-type

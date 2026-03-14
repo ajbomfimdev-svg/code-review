@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Qualidade e Segurança — OSCARA ERP</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222636;
+      --border: #2e3348;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --accent: #6c8eff;
+      --accent2: #a78bfa;
+      --red: #f87171;
+      --orange: #fb923c;
+      --yellow: #facc15;
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --gray: #94a3b8;
+      --red-bg: #3b1515;
+      --orange-bg: #3b2000;
+      --yellow-bg: #2e2800;
+      --green-bg: #0f2e1a;
+      --blue-bg: #0f1e3b;
+      --gray-bg: #1e2535;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    /* HEADER */
+    .report-header {
+      background: linear-gradient(135deg, #161b2e 0%, #1a1d32 60%, #1f1340 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 64px 40px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(108, 142, 255, 0.15);
+      border: 1px solid rgba(108, 142, 255, 0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .report-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .report-subtitle {
+      font-size: 17px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* SCORE HERO */
+    .score-section {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 64px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .score-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .score-card.highlight {
+      border-color: rgba(108, 142, 255, 0.4);
+      background: rgba(108, 142, 255, 0.07);
+    }
+
+    .score-number {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* MAIN CONTENT */
+    .content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 64px;
+    }
+
+    /* SECTION */
+    .section {
+      margin-bottom: 52px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* FINDING CARDS */
+    .finding-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .finding-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 24px;
+      cursor: pointer;
+    }
+
+    .finding-id {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .finding-title-group {
+      flex: 1;
+    }
+
+    .finding-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .finding-location {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'Courier New', monospace;
+    }
+
+    .severity-badge {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sev-critical { background: #4a0010; color: #ff4466; border: 1px solid #7a0020; }
+    .sev-high    { background: var(--red-bg); color: var(--red); border: 1px solid #5a2020; }
+    .sev-medium  { background: var(--orange-bg); color: var(--orange); border: 1px solid #5a3010; }
+    .sev-low     { background: var(--yellow-bg); color: var(--yellow); border: 1px solid #4a4000; }
+    .sev-info    { background: var(--gray-bg); color: var(--gray); border: 1px solid #3a4050; }
+    .sev-positive { background: var(--green-bg); color: var(--green); border: 1px solid #1a4a2a; }
+
+    .id-critical { background: #4a0010; color: #ff4466; }
+    .id-high     { background: var(--red-bg); color: var(--red); }
+    .id-medium   { background: var(--orange-bg); color: var(--orange); }
+    .id-low      { background: var(--yellow-bg); color: var(--yellow); }
+    .id-info     { background: var(--gray-bg); color: var(--gray); }
+    .id-positive { background: var(--green-bg); color: var(--green); }
+
+    .finding-border-critical { border-left: 3px solid #ff4466; }
+    .finding-border-high     { border-left: 3px solid var(--red); }
+    .finding-border-medium   { border-left: 3px solid var(--orange); }
+    .finding-border-low      { border-left: 3px solid var(--yellow); }
+    .finding-border-info     { border-left: 3px solid var(--gray); }
+    .finding-border-positive { border-left: 3px solid var(--green); }
+
+    .finding-body {
+      padding: 0 24px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .finding-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .finding-field {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .finding-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .field-value {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .field-value code {
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #a8d8ff;
+      display: block;
+      margin-top: 4px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface2);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* TAGS */
+    .tag {
+      display: inline-block;
+      background: rgba(108, 142, 255, 0.12);
+      border: 1px solid rgba(108, 142, 255, 0.25);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 2px 2px 2px 0;
+    }
+
+    /* RECOMENDAÇÃO BOX */
+    .rec-box {
+      background: rgba(108, 142, 255, 0.05);
+      border: 1px solid rgba(108, 142, 255, 0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #c4d0ff;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    .rec-box strong {
+      color: var(--accent);
+    }
+
+    /* SUMMARY BOX */
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 40px 0;
+    }
+
+    /* FOOTER */
+    .report-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 32px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* STATUS ICON */
+    .status-ok::before { content: '✅ '; }
+    .status-warn::before { content: '⚠️ '; }
+    .status-fail::before { content: '❌ '; }
+
+    /* OWASP LINK */
+    .owasp-tag {
+      display: inline-block;
+      background: rgba(247, 129, 76, 0.12);
+      border: 1px solid rgba(247, 129, 76, 0.25);
+      color: #fb923c;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 2px 2px 2px 0;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toc li a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc li a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .report-header, .score-section, .content, .report-footer { padding-left: 24px; padding-right: 24px; }
+      .score-grid { grid-template-columns: 1fr 1fr; }
+      .finding-grid { grid-template-columns: 1fr; }
+      .toc ul { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="report-header">
+  <div class="header-badge">🔍 Relatório de Segurança & Qualidade</div>
+  <h1 class="report-title">OSCARA ERP — Análise de Vulnerabilidades</h1>
+  <p class="report-subtitle">Auditoria dinâmica de segurança, UX/UI e boas práticas — aplicação web em produção</p>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-label">Alvo</span>
+      <span class="meta-value">app.oscara.com.br</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Data</span>
+      <span class="meta-value">13 de março de 2026</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Run ID</span>
+      <span class="meta-value">2026-03-13-202912</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Squad</span>
+      <span class="meta-value">code-review · Fraktal Softwares</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Ambiente</span>
+      <span class="meta-value">MVP / Demonstração</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Stack</span>
+      <span class="meta-value">Nuxt.js + Supabase (PostgreSQL)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCORE HERO ═══════════ -->
+<div class="score-section">
+  <div class="score-grid">
+    <div class="score-card highlight">
+      <div class="score-number" style="color: var(--orange)">9</div>
+      <div class="score-label">Achados de Segurança</div>
+    </div>
+    <div class="score-card">
+      <div class="score-number" style="color: var(--red)">1</div>
+      <div class="score-label">🔴 Alta Severidade</div>
+    </div>
+    <div class="score-card">
+      <div class="score-number" style="color: var(--orange)">3</div>
+      <div class="score-label">🟠 Média Severidade</div>
+    </div>
+    <div class="score-card">
+      <div class="score-number" style="color: var(--yellow)">4</div>
+      <div class="score-label">🟡 Baixa Severidade</div>
+    </div>
+    <div class="score-card">
+      <div class="score-number" style="color: var(--green)">3</div>
+      <div class="score-label">✅ UX Positivos</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CONTENT ═══════════ -->
+<div class="content">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">Índice</div>
+    <ul>
+      <li><a href="#resumo">📋 Resumo Executivo</a></li>
+      <li><a href="#stack">🏗️ Stack Técnico</a></li>
+      <li><a href="#criticos">🔴 Achados Críticos/Altos</a></li>
+      <li><a href="#medios">🟠 Achados Médios</a></li>
+      <li><a href="#baixos">🟡 Achados Baixos/Info</a></li>
+      <li><a href="#uxui">🎨 UX/UI</a></li>
+      <li><a href="#testes">🧪 Testes de Segurança</a></li>
+      <li><a href="#recomendacoes">🛡️ Recomendações Prioritárias</a></li>
+    </ul>
+  </div>
+
+  <!-- ═══ RESUMO ═══ -->
+  <div id="resumo" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: rgba(108,142,255,0.15)">📋</div>
+      <h2 class="section-title">Resumo Executivo</h2>
+    </div>
+    <div class="summary-box">
+      A aplicação <strong>OSCARA ERP</strong> (plataforma de gestão agropecuária integrada) foi submetida a uma auditoria de segurança e qualidade em modo grey-box com acesso autenticado como Administrador. A aplicação está em estado <strong>MVP/Demonstração</strong> e utiliza arquitetura moderna com Nuxt.js no frontend e Supabase (BaaS) como backend.
+      <br/><br/>
+      Foram identificados <strong>9 achados de segurança</strong> e <strong>6 observações de UX/UI</strong>. O achado mais crítico é a <strong>exposição direta da API Supabase ao cliente</strong> — a segurança dos dados depende exclusivamente das políticas RLS configuradas no banco. Outros achados relevantes incluem o armazenamento do token JWT em localStorage (vulnerável a XSS) e a ausência de política de senha forte.
+      <br/><br/>
+      As boas práticas identificadas incluem: prevenção correta de user enumeration no login, invalidação de sessão funcional após logout, layout mobile responsivo e formulários multi-step bem estruturados.
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Status</th>
+            <th>Detalhe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Autenticação</td><td><span class="severity-badge sev-medium">⚠️ Atenção</span></td><td>JWT em localStorage, senha fraca aceita</td></tr>
+          <tr><td>Autorização / Controle de Acesso</td><td><span class="severity-badge sev-high">🔴 Alto Risco</span></td><td>API Supabase exposta, IDOR potencial via UUIDs</td></tr>
+          <tr><td>Injeção (XSS / SQL)</td><td><span class="severity-badge sev-low">🟡 Baixo</span></td><td>XSS não executa (Vue escaping), SQL aceito sem validação client-side</td></tr>
+          <tr><td>Configuração / Disclosure</td><td><span class="severity-badge sev-medium">🟠 Médio</span></td><td>Console logs expo internos, 404 revela Nuxt.js</td></tr>
+          <tr><td>Session Management</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Logout invalida sessão corretamente</td></tr>
+          <tr><td>User Enumeration</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Mensagem de erro genérica no login</td></tr>
+          <tr><td>Responsividade Mobile</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Layout 375px funcional</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ STACK ═══ -->
+  <div id="stack" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: rgba(96,165,250,0.15)">🏗️</div>
+      <h2 class="section-title">Stack Técnico Identificado</h2>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Componente</th><th>Tecnologia</th><th>Evidência</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frontend</td><td>Nuxt.js (Vue 3, SSR/SPA)</td><td>Título de 404 "... | Nuxt", bundle JS _nuxt/</td></tr>
+          <tr><td>Backend / BaaS</td><td>Supabase (PostgreSQL)</td><td>Chamadas REST a <code>zhscscpbdbzodbagwavd.supabase.co</code></td></tr>
+          <tr><td>Autenticação</td><td>Supabase Auth (JWT ES256)</td><td>Token decodificado, algoritmo ES256, exp ~4h</td></tr>
+          <tr><td>Storage de Sessão</td><td>localStorage</td><td>Key <code>sb-zhscscpbdbzodbagwavd-auth-token</code></td></tr>
+          <tr><td>Ícones</td><td>Iconify / Heroicons</td><td>Chamadas a api.iconify.design</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ ACHADOS ALTOS ═══ -->
+  <div id="criticos" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--red-bg)">🔴</div>
+      <h2 class="section-title">Achados de Alta Severidade</h2>
+      <span class="section-desc">Requer ação imediata (SLA: 7 dias)</span>
+    </div>
+
+    <!-- REVIEW-102 -->
+    <div class="finding-card finding-border-high">
+      <div class="finding-header">
+        <span class="finding-id id-high">REVIEW-102</span>
+        <div class="finding-title-group">
+          <div class="finding-title">Supabase REST API Exposta Diretamente ao Cliente</div>
+          <div class="finding-location">Network requests — https://zhscscpbdbzodbagwavd.supabase.co/rest/v1/*</div>
+        </div>
+        <span class="severity-badge sev-high">🔴 Alta · CVSS 7.5</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-grid">
+          <div class="finding-field">
+            <div class="field-label">OWASP Top 10</div>
+            <div class="field-value">
+              <span class="owasp-tag">A05:2021 — Security Misconfiguration</span>
+              <span class="owasp-tag">A01:2021 — Broken Access Control</span>
+            </div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">CWE</div>
+            <div class="field-value">CWE-200 — Exposure of Sensitive Information</div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Descrição</div>
+            <div class="field-value">O frontend realiza chamadas HTTP diretas à API REST do Supabase, sem API gateway ou proxy intermediário. Isso expõe ao cliente: (1) URL e Project ID do banco de dados, (2) nomes de views/tabelas do schema, (3) estrutura das queries, (4) UUIDs de usuário e tenant.</div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Evidências Coletadas (chamadas capturadas)</div>
+            <div class="field-value">
+              <code>GET /rest/v1/profiles?select=*&amp;id=eq.{user-uuid} → 200</code>
+              <code>GET /rest/v1/vw_fluxo_caixa_mensal?select=*&amp;property_id=eq.{tenant-uuid} → 404</code>
+              <code>GET /rest/v1/vw_despesa_por_grupo?select=*&amp;property_id=eq.{tenant-uuid} → 200</code>
+              <code>GET /rest/v1/vw_despesa_por_categoria?select=*&amp;property_id=eq.{tenant-uuid} → 200</code>
+            </div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Impacto</div>
+            <div class="field-value">Um atacante com a anon key (frequentemente exposta no JS bundle) pode contornar o frontend e realizar queries diretamente no banco. <strong>Se RLS não estiver configurado em alguma tabela/view, dados de TODOS os tenants ficam expostos.</strong> A tabela <code>vw_fluxo_caixa_mensal</code> retornou 404, indicando que pode não existir RLS configurado nela.</div>
+          </div>
+        </div>
+        <div class="rec-box">
+          <strong>Recomendações:</strong><br/>
+          1. Auditar imediatamente todas as tabelas e views no Supabase — verificar se RLS está habilitado e as políticas estão corretas.<br/>
+          2. Confirmar que as políticas RLS usam <code>auth.uid()</code> do JWT, não <code>property_id</code> passado pelo cliente.<br/>
+          3. Para operações críticas, implementar Supabase Edge Functions como proxy intermediário.<br/>
+          4. Nunca expor a <code>service_role</code> key no cliente — apenas a <code>anon</code> key.<br/>
+          5. Restringir as permissões da <code>anon</code> key ao mínimo necessário.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACHADOS MÉDIOS ═══ -->
+  <div id="medios" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--orange-bg)">🟠</div>
+      <h2 class="section-title">Achados de Média Severidade</h2>
+      <span class="section-desc">Requer ação em breve (SLA: 30 dias)</span>
+    </div>
+
+    <!-- REVIEW-101 -->
+    <div class="finding-card finding-border-medium">
+      <div class="finding-header">
+        <span class="finding-id id-medium">REVIEW-101</span>
+        <div class="finding-title-group">
+          <div class="finding-title">Token JWT Armazenado em localStorage (XSS-Stealable)</div>
+          <div class="finding-location">localStorage → key: sb-zhscscpbdbzodbagwavd-auth-token</div>
+        </div>
+        <span class="severity-badge sev-medium">🟠 Média · CVSS 5.3</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-grid">
+          <div class="finding-field">
+            <div class="field-label">OWASP Top 10</div>
+            <div class="field-value">
+              <span class="owasp-tag">A02:2021 — Cryptographic Failures</span>
+              <span class="owasp-tag">A07:2021 — Auth Failures</span>
+            </div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">CWE</div>
+            <div class="field-value">CWE-922 — Insecure Storage of Sensitive Information</div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Descrição</div>
+            <div class="field-value">O token de autenticação Supabase JWT (ES256, exp ~4h) é armazenado em localStorage, que é acessível por qualquer JavaScript na mesma origem. Em caso de XSS bem-sucedido, o token pode ser exfiltrado e usado para sequestro de sessão.</div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">Impacto</div>
+            <div class="field-value">Roubo de sessão via XSS. Token válido por ~4h permite acesso total à conta.</div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">Nota</div>
+            <div class="field-value">Comportamento padrão do Supabase JS SDK. Requer configuração explícita para cookies.</div>
+          </div>
+        </div>
+        <div class="rec-box">
+          <strong>Recomendação:</strong> Configurar o cliente Supabase para usar cookies <code>httpOnly + sameSite: strict</code>. Implementar Content Security Policy (CSP) rigorosa para mitigar XSS.
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW-103 -->
+    <div class="finding-card finding-border-medium">
+      <div class="finding-header">
+        <span class="finding-id id-medium">REVIEW-103</span>
+        <div class="finding-title-group">
+          <div class="finding-title">Console Logs de Debug Expostos em Produção</div>
+          <div class="finding-location">Console browser → _nuxt/D6uH8C_P.js, _nuxt/CoG-zHw0.js</div>
+        </div>
+        <span class="severity-badge sev-medium">🟠 Média · CVSS 4.3</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-grid">
+          <div class="finding-field">
+            <div class="field-label">OWASP Top 10</div>
+            <div class="field-value"><span class="owasp-tag">A05:2021 — Security Misconfiguration</span></div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">CWE</div>
+            <div class="field-value">CWE-532 — Insertion of Sensitive Info into Log File</div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Logs Capturados</div>
+            <div class="field-value">
+              <code>[LOG] [handleLogin] starting login...</code>
+              <code>[ERROR] [login] ERROR: Invalid login credentials AuthApiError</code>
+              <code>[ERROR] [handleLogin] ERROR: Invalid login credentials AuthApiError</code>
+              <code>[ERROR] [nuxt] error caught during app initialization</code>
+            </div>
+          </div>
+        </div>
+        <div class="rec-box">
+          <strong>Recomendação:</strong> Remover todos os <code>console.log/error</code> de debug do código de produção. Configurar o Nuxt para eliminar logs com <code>NODE_ENV=production</code> ou usar uma biblioteca de logging com níveis (<code>pino</code>, <code>consola</code>).
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW-109 -->
+    <div class="finding-card finding-border-medium">
+      <div class="finding-header">
+        <span class="finding-id id-medium">REVIEW-109</span>
+        <div class="finding-title-group">
+          <div class="finding-title">Política de Senhas Fraca — Senha "123456" Aceita</div>
+          <div class="finding-location">Sistema de autenticação Supabase</div>
+        </div>
+        <span class="severity-badge sev-medium">🟠 Média · CVSS 5.0</span>
+      </div>
+      <div class="finding-body">
+        <div class="finding-grid">
+          <div class="finding-field">
+            <div class="field-label">OWASP Top 10</div>
+            <div class="field-value"><span class="owasp-tag">A07:2021 — Identification and Authentication Failures</span></div>
+          </div>
+          <div class="finding-field">
+            <div class="field-label">CWE</div>
+            <div class="field-value">CWE-521 — Weak Password Requirements</div>
+          </div>
+          <div class="finding-field full-width">
+            <div class="field-label">Descrição</div>
+            <div class="field-value">A conta testada utiliza a senha <code>123456</code> — uma das 10 senhas mais comuns mundialmente — sem nenhuma rejeição ou alerta da aplicação. Vulnerável a brute force, credential stuffing e dictionary attacks.</div>
+          </div>
+        </div>
+        <div class="rec-box">
+          <strong>Recomendação:</strong> Configurar política mínima no Supabase Auth: 8+ caracteres, letras + números + especiais. Implementar rate limiting no endpoint de login. Considerar MFA obrigatório para perfil Administrador.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACHADOS BAIXOS ═══ -->
+  <div id="baixos" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--yellow-bg)">🟡</div>
+      <h2 class="section-title">Achados Baixos e Informativos</h2>
+      <span class="section-desc">Planejar correção (SLA: 90 dias)</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Achado</th><th>Severidade</th><th>OWASP</th><th>Recomendação Rápida</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="finding-id id-low" style="display:inline-block;padding:3px 8px;border-radius:5px;">REVIEW-104</span></td>
+            <td>Página 404 revela framework Nuxt.js no título</td>
+            <td><span class="severity-badge sev-low">🟡 Baixa</span></td>
+            <td><span class="owasp-tag">A05</span></td>
+            <td>Implementar <code>~/error.vue</code> customizado</td>
+          </tr>
+          <tr>
+            <td><span class="finding-id id-low" style="display:inline-block;padding:3px 8px;border-radius:5px;">REVIEW-105</span></td>
+            <td>Campo Cidade/UF aceita payload SQL sem validação client-side</td>
+            <td><span class="severity-badge sev-low">🟡 Baixa</span></td>
+            <td><span class="owasp-tag">A03</span></td>
+            <td>Adicionar validação regex; confirmar queries parametrizadas</td>
+          </tr>
+          <tr>
+            <td><span class="finding-id id-low" style="display:inline-block;padding:3px 8px;border-radius:5px;">REVIEW-106</span></td>
+            <td>Payload XSS aceito em autocomplete (não executa, mas sem rejeição)</td>
+            <td><span class="severity-badge sev-low">🟡 Baixa</span></td>
+            <td><span class="owasp-tag">A03</span></td>
+            <td>Auditar usos de <code>v-html</code>; implementar DOMPurify onde necessário</td>
+          </tr>
+          <tr>
+            <td><span class="finding-id id-low" style="display:inline-block;padding:3px 8px;border-radius:5px;">REVIEW-108</span></td>
+            <td>UUIDs de usuário e tenant expostos em parâmetros de query</td>
+            <td><span class="severity-badge sev-low">🟡 Baixa</span></td>
+            <td><span class="owasp-tag">A01</span></td>
+            <td>Usar <code>auth.uid()</code> nas políticas RLS; não aceitar IDs do cliente</td>
+          </tr>
+          <tr>
+            <td><span class="finding-id id-info" style="display:inline-block;padding:3px 8px;border-radius:5px;">REVIEW-107</span></td>
+            <td>Project ID Supabase exposto em URLs de rede</td>
+            <td><span class="severity-badge sev-info">⚪ Info</span></td>
+            <td><span class="owasp-tag">A05</span></td>
+            <td>Normal em BaaS; mitigar via RLS rigoroso e monitoramento</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ UX/UI ═══ -->
+  <div id="uxui" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: rgba(74,222,128,0.12)">🎨</div>
+      <h2 class="section-title">Avaliação de UX/UI</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Aspecto</th><th>Status</th><th>Detalhe</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Responsividade Mobile (375px)</td>
+            <td><span class="severity-badge sev-positive">✅ Bom</span></td>
+            <td>Layout empilhado corretamente, sem overflow horizontal. Cards e conteúdo legíveis.</td>
+          </tr>
+          <tr>
+            <td>Menu Mobile Drawer</td>
+            <td><span class="severity-badge sev-positive">✅ Bom</span></td>
+            <td>Hamburger abre drawer com navegação hierárquica e seletor de perfil. Interface limpa.</td>
+          </tr>
+          <tr>
+            <td>Formulário Multi-step Nova Venda</td>
+            <td><span class="severity-badge sev-positive">✅ Bom</span></td>
+            <td>3 etapas (Dados → Animal → Pagamentos) com indicador de progresso. Validação antes de avançar.</td>
+          </tr>
+          <tr>
+            <td>Footer Mobile Navigation</td>
+            <td><span class="severity-badge sev-low">⚠️ Melhoria</span></td>
+            <td>5 links quebram em 2 linhas (4+1) no mobile. Considerar scroll horizontal ou ocultar.</td>
+          </tr>
+          <tr>
+            <td>Página Financeiro — Erro Silencioso</td>
+            <td><span class="severity-badge sev-medium">⚠️ Atenção</span></td>
+            <td>Request 404 em <code>vw_fluxo_caixa_mensal</code> sem feedback visual ao usuário. Página parece funcional mas dados de fluxo de caixa ausentes.</td>
+          </tr>
+          <tr>
+            <td>Identificação de Ambiente Demo</td>
+            <td><span class="severity-badge sev-positive">✅ Bom</span></td>
+            <td>Rodapé exibe "Versão MVP · Ambiente de demonstração" em todas as páginas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ TESTES ═══ -->
+  <div id="testes" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: rgba(167,139,250,0.12)">🧪</div>
+      <h2 class="section-title">Resultados dos Testes de Segurança</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Teste</th><th>Resultado</th><th>Detalhe</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Login com credenciais válidas</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Autenticado com sucesso, redirecionou para /dashboard/executivo</td></tr>
+          <tr><td>Login — Email inválido</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Mensagem genérica "E-mail ou senha incorretos" — sem user enumeration</td></tr>
+          <tr><td>Login — Email válido + senha errada</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Mesma mensagem genérica — user enumeration prevenido</td></tr>
+          <tr><td>Logout + acesso direto a URL protegida</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Redirecionou corretamente para /login — sessão invalidada</td></tr>
+          <tr><td>URL inexistente (anônimo)</td><td><span class="severity-badge sev-low">⚠️ Parcial</span></td><td>Redireciona para /login (sem 404 customizado para anônimos)</td></tr>
+          <tr><td>URL inexistente (autenticado)</td><td><span class="severity-badge sev-medium">⚠️ Atenção</span></td><td>Exibe 404 padrão do Nuxt.js revelando o framework</td></tr>
+          <tr><td>XSS em campo autocomplete</td><td><span class="severity-badge sev-positive">✅ OK</span></td><td>Payload renderizado como texto (Vue escaping ativo) — não executado</td></tr>
+          <tr><td>SQL injection em campo texto livre</td><td><span class="severity-badge sev-low">⚠️ Parcial</span></td><td>Aceito client-side; validação server-side não confirmada (Supabase postgrest usa queries parametrizadas por padrão)</td></tr>
+          <tr><td>Armazenamento do token de sessão</td><td><span class="severity-badge sev-medium">⚠️ Finding</span></td><td>localStorage (REVIEW-101) — ver achado acima</td></tr>
+          <tr><td>Exposição da API interna</td><td><span class="severity-badge sev-high">🔴 Finding</span></td><td>REST Supabase direto ao cliente (REVIEW-102) — ver achado acima</td></tr>
+          <tr><td>Política de senha</td><td><span class="severity-badge sev-medium">⚠️ Finding</span></td><td>Senha "123456" aceita sem restrição (REVIEW-109)</td></tr>
+          <tr><td>Rate limiting no login</td><td><span class="severity-badge sev-info">⚪ Pendente</span></td><td>Não testado nesta execução — recomenda-se validação</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ RECOMENDAÇÕES ═══ -->
+  <div id="recomendacoes" class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background: rgba(108,142,255,0.15)">🛡️</div>
+      <h2 class="section-title">Recomendações Prioritárias</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Prioridade</th><th>Ação</th><th>SLA</th><th>Complexidade</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="severity-badge sev-high">P1 — Crítica</span></td>
+            <td>Auditar e habilitar RLS em todas as tabelas/views Supabase. Confirmar que políticas usam <code>auth.uid()</code>.</td>
+            <td>Imediato</td>
+            <td>Alta</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-high">P1 — Crítica</span></td>
+            <td>Verificar se a anon key do Supabase está exposta no bundle JS. Se sim, restringir permissões ao mínimo.</td>
+            <td>Imediato</td>
+            <td>Média</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-medium">P2 — Alta</span></td>
+            <td>Migrar armazenamento de sessão de localStorage para cookies httpOnly. Requer configuração no Supabase client.</td>
+            <td>30 dias</td>
+            <td>Média</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-medium">P2 — Alta</span></td>
+            <td>Configurar política de senha forte no Supabase Auth (min 8 chars, complexidade mínima).</td>
+            <td>30 dias</td>
+            <td>Baixa</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-medium">P2 — Alta</span></td>
+            <td>Remover/desativar todos os console.log de debug no build de produção (configurar no nuxt.config.ts).</td>
+            <td>30 dias</td>
+            <td>Baixa</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-low">P3 — Médio</span></td>
+            <td>Criar página de erro customizada (~/error.vue) sem revelar tecnologia usada.</td>
+            <td>90 dias</td>
+            <td>Baixa</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-low">P3 — Médio</span></td>
+            <td>Implementar CSP (Content Security Policy) com script-src rigoroso para mitigar XSS.</td>
+            <td>90 dias</td>
+            <td>Média</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-low">P3 — Médio</span></td>
+            <td>Adicionar validação client-side em campos de texto (regex, sanitização). Confirmar server-side no Supabase.</td>
+            <td>90 dias</td>
+            <td>Baixa</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-low">P4 — Baixa</span></td>
+            <td>Implementar tratamento de erro visual quando chamadas API falham (ex: página financeiro).</td>
+            <td>Próximo sprint</td>
+            <td>Baixa</td>
+          </tr>
+          <tr>
+            <td><span class="severity-badge sev-low">P4 — Baixa</span></td>
+            <td>Ajustar footer mobile para não quebrar em 2 linhas (scroll horizontal ou ocultar em telas < 480px).</td>
+            <td>Próximo sprint</td>
+            <td>Baixa</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div class="report-footer">
+  <div>
+    <strong>OSCARA ERP — Relatório de Segurança & Qualidade</strong><br/>
+    Gerado em 13 de março de 2026 · Run 2026-03-13-202912
+  </div>
+  <div style="text-align:right">
+    Produzido por <strong>Squad code-review</strong><br/>
+    Fraktal Softwares · Powered by Opensquad
+  </div>
+</div>
+
+</body>
+</html>

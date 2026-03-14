@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "title": "Code Review & Security Audit — manager_farm_flutter",
+    "project": "Manager Farm (Gestão Agropecuária)",
+    "company": "Fraktal Softwares",
+    "date": "2026-03-13",
+    "run_id": "2026-03-13-224329",
+    "scope": "Static analysis only (dynamic testing not performed in this run)",
+    "stack": "Flutter / Dart ^3.10.3 + Supabase + Gemini AI",
+    "analyst": "Carlos Crítico (Static Code Analyst)",
+    "compiled_by": "Renata Relatório (Report Compiler)"
+  },
+  "summary": {
+    "risk_level": "HIGH",
+    "total_findings": 14,
+    "by_severity": {
+      "critical": 1,
+      "high": 2,
+      "medium": 4,
+      "low": 3,
+      "info": 4
+    }
+  },
+  "owasp_coverage": [
+    { "id": "A01:2025", "name": "Broken Access Control", "status": "clear", "findings": [] },
+    { "id": "A02:2025", "name": "Cryptographic Failures", "status": "findings", "findings": ["REVIEW-001", "REVIEW-002", "REVIEW-003", "REVIEW-006"] },
+    { "id": "A03:2025", "name": "Injection", "status": "clear", "findings": ["REVIEW-011"] },
+    { "id": "A04:2025", "name": "Insecure Design", "status": "clear", "findings": [] },
+    { "id": "A05:2025", "name": "Security Misconfiguration", "status": "findings", "findings": ["REVIEW-003"] },
+    { "id": "A06:2025", "name": "Vulnerable & Outdated Components", "status": "clear", "findings": [] },
+    { "id": "A07:2025", "name": "Identification & Authentication Failures", "status": "findings", "findings": ["REVIEW-005", "REVIEW-008"] },
+    { "id": "A08:2025", "name": "Software & Data Integrity Failures", "status": "info", "findings": ["REVIEW-012"] },
+    { "id": "A09:2025", "name": "Security Logging & Monitoring Failures", "status": "findings", "findings": ["REVIEW-004", "REVIEW-009"] },
+    { "id": "A10:2025", "name": "Server-Side Request Forgery", "status": "clear", "findings": [] }
+  ],
+  "findings": [
+    {
+      "id": "REVIEW-001",
+      "severity": "critical",
+      "title": "Hardcoded API Key in Unignored File",
+      "owasp": "A02:2025",
+      "cwe": "CWE-798",
+      "file": "env.json",
+      "function": null,
+      "line": null,
+      "sla_days": 1,
+      "description": "env.json contains a live Gemini API key (AIzaSyD3jZj3Q6DlpAjqeOq4Lcumk0OwJ1ouC3I) in cleartext. The file is not in .gitignore, risking exposure in Git history. main.dart (lines 28-30) also prints confirmation of the key at startup.",
+      "attack_vector": "Repository access or APK decompilation reveals the key. Attacker makes unlimited Gemini API calls at project expense.",
+      "impact": "Unauthorized AI API spend, potential prompt injection attacks, service disruption upon forced revocation.",
+      "remediation": [
+        "Revoke AIzaSyD3jZj3Q6DlpAjqeOq4Lcumk0OwJ1ouC3I immediately in Google Cloud Console",
+        "Add env.json and assets/.env to .gitignore",
+        "Rewrite Git history to remove committed secrets (git filter-repo)",
+        "Use only --dart-define=GEMINI_API_KEY=... in CI/CD builds",
+        "Consider server-side proxy (Supabase Edge Function) so key never leaves server"
+      ]
+    },
+    {
+      "id": "REVIEW-002",
+      "severity": "high",
+      "title": "API Key Transmitted as URL Query Parameter",
+      "owasp": "A02:2025",
+      "cwe": "CWE-598",
+      "file": "lib/gemini/gemini_client.dart",
+      "function": "extractSoilAnalysisFromDocumentBase64(), generateSoilRecommendations(), generateCultureNutrients()",
+      "line": "88, 221, 314",
+      "sla_days": 7,
+      "description": "Gemini API key is appended as ?key=... to all API request URLs. Exposed in proxy logs, CDN logs, server access logs, and adb network capture.",
+      "attack_vector": "Network proxy or MITM on same network reads URL and extracts key.",
+      "impact": "Unauthorized API access, quota exhaustion, financial exposure.",
+      "remediation": [
+        "Replace ?key= URL param with x-goog-api-key or Authorization: Bearer header",
+        "Apply to all 3 call sites in gemini_client.dart"
+      ]
+    },
+    {
+      "id": "REVIEW-003",
+      "severity": "high",
+      "title": "Hardcoded Supabase Credentials as Code Defaults",
+      "owasp": "A05:2025",
+      "cwe": "CWE-798",
+      "file": "lib/env.dart",
+      "function": "Env class",
+      "line": "3-11",
+      "sla_days": 7,
+      "description": "Production Supabase URL (vtmidrugermwqgfhawos.supabase.co) and anon key are hardcoded as defaultValue in String.fromEnvironment(). Any build without --dart-define uses production credentials.",
+      "attack_vector": "Developer builds app without dart-define flags; or attacker strings-greps APK binary.",
+      "impact": "Unauthorized database access depending on RLS configuration; API abuse.",
+      "remediation": [
+        "Remove defaultValue from both SUPABASE_URL and SUPABASE_ANON_KEY",
+        "Create separate Supabase project for development/staging",
+        "Provide credentials exclusively via CI/CD --dart-define secrets"
+      ]
+    },
+    {
+      "id": "REVIEW-004",
+      "severity": "medium",
+      "title": "Debug print() Statements in Production Code",
+      "owasp": "A09:2025",
+      "cwe": "CWE-532",
+      "file": "lib/gemini/gemini_client.dart, lib/main.dart",
+      "function": "extractSoilAnalysisFromDocumentBase64(), main()",
+      "line": "170-175, 194-195 (gemini_client), 28-30 (main)",
+      "sla_days": 14,
+      "description": "print() calls in production-path code expose API diagnostics and key confirmation to Logcat and console.",
+      "attack_vector": "USB-connected device or malicious app with READ_LOGS permission reads Logcat.",
+      "impact": "Leak of API call patterns and error responses.",
+      "remediation": [
+        "Replace print() with debugPrint() or if (kDebugMode) debugPrint(...)",
+        "Never log full HTTP response bodies"
+      ]
+    },
+    {
+      "id": "REVIEW-005",
+      "severity": "medium",
+      "title": "Weak Password Policy (6 char minimum, no complexity)",
+      "owasp": "A07:2025",
+      "cwe": "CWE-521",
+      "file": "lib/screens/register_screen.dart",
+      "function": "_createAccount()",
+      "line": "81",
+      "sla_days": 14,
+      "description": "Only a 6-character minimum is enforced. No complexity requirement. Trivially weak passwords like 'aaaaaa' pass validation.",
+      "attack_vector": "Brute-force and credential stuffing attacks are significantly easier.",
+      "impact": "Account takeover via weak password exploitation.",
+      "remediation": [
+        "Increase minimum to 8 characters (NIST SP 800-63B)",
+        "Require at least 1 digit or special character",
+        "Consider Supabase built-in password strength policy"
+      ]
+    },
+    {
+      "id": "REVIEW-006",
+      "severity": "medium",
+      "title": "Sensitive Config Files Not Excluded from Version Control",
+      "owasp": "A02:2025",
+      "cwe": "CWE-312",
+      "file": ".gitignore",
+      "function": null,
+      "line": null,
+      "sla_days": 1,
+      "description": ".gitignore has no entries for env.json, assets/.env, or any *.env pattern. Both files containing credentials are unprotected from accidental commits.",
+      "attack_vector": "Developer runs git add . and commits secrets unintentionally.",
+      "impact": "Permanent credential exposure in repository history.",
+      "remediation": [
+        "Add: env.json, assets/.env, .env, .env.* to .gitignore",
+        "Audit Git history for past commits: git log --all -- env.json assets/.env",
+        "Rewrite history if secrets were committed"
+      ]
+    },
+    {
+      "id": "REVIEW-007",
+      "severity": "low",
+      "title": "setState() Without mounted Guard in catch Block",
+      "owasp": null,
+      "cwe": "CWE-404",
+      "file": "lib/screens/login_screen.dart",
+      "function": "_submit()",
+      "line": "58-62",
+      "sla_days": 30,
+      "description": "catch block calls setState() without checking mounted, causing FlutterError if widget is disposed during async signIn call.",
+      "attack_vector": null,
+      "impact": "Application crash (FlutterError) if user navigates away during login.",
+      "remediation": ["Add if (mounted) before setState(() => _error = message)"]
+    },
+    {
+      "id": "REVIEW-008",
+      "severity": "low",
+      "title": "No Client-Side Rate Limiting on Authentication",
+      "owasp": "A07:2025",
+      "cwe": "CWE-307",
+      "file": "lib/screens/login_screen.dart",
+      "function": "_submit()",
+      "line": null,
+      "sla_days": 30,
+      "description": "No client-side exponential backoff or lockout after failed login attempts. Relies entirely on Supabase server-side rate limiting.",
+      "attack_vector": "Manual credential stuffing without client-side friction.",
+      "impact": "Slightly easier brute-force; primarily mitigated by server-side rate limiting.",
+      "remediation": [
+        "Implement exponential backoff (1s, 2s, 4s delays) after failed attempts in widget state",
+        "Disable login button for 60s after 5 consecutive failures"
+      ]
+    },
+    {
+      "id": "REVIEW-009",
+      "severity": "low",
+      "title": "No Global Error Handler or Crash Reporting",
+      "owasp": "A09:2025",
+      "cwe": "CWE-390",
+      "file": "lib/main.dart",
+      "function": "main()",
+      "line": null,
+      "sla_days": 30,
+      "description": "No FlutterError.onError or PlatformDispatcher.instance.onError configured. Uncaught exceptions in release builds are silently swallowed.",
+      "attack_vector": null,
+      "impact": "Silent production failures with no visibility or alerting.",
+      "remediation": [
+        "Configure FlutterError.onError with crash reporting (Crashlytics/Sentry)",
+        "Configure PlatformDispatcher.instance.onError for fatal errors"
+      ]
+    },
+    {
+      "id": "REVIEW-010",
+      "severity": "info",
+      "title": "Inline Prompt Strings Exceed 80 Lines (Code Smell)",
+      "owasp": null,
+      "cwe": null,
+      "file": "lib/gemini/gemini_client.dart",
+      "function": "extractSoilAnalysisFromDocumentBase64(), generateSoilRecommendations()",
+      "line": "100-165, 238-296",
+      "sla_days": null,
+      "description": "60-70 line prompt strings embedded inline in methods. Assets/knowledge pattern already exists — prompts should follow same externalization approach.",
+      "remediation": ["Move prompts to assets/prompts/*.txt; load via rootBundle.loadString()"]
+    },
+    {
+      "id": "REVIEW-011",
+      "severity": "info",
+      "title": "rawQuery/rawUpdate Usage — Verified Safe (CWE-89 Cleared)",
+      "owasp": "A03:2025",
+      "cwe": "CWE-89",
+      "file": "lib/offline/local_store.dart",
+      "function": "countPendingOperations() (l.96), updateOperationAttempts() (l.347)",
+      "line": "96, 347",
+      "sla_days": null,
+      "description": "Both rawQuery/rawUpdate calls use positional ? parameters with bound whereArgs. No SQL injection risk confirmed.",
+      "remediation": []
+    },
+    {
+      "id": "REVIEW-012",
+      "severity": "info",
+      "title": "Missing Certificate Pinning",
+      "owasp": "A08:2025",
+      "cwe": "CWE-295",
+      "file": "lib/supabase_bootstrap.dart, lib/gemini/gemini_client.dart",
+      "function": null,
+      "line": null,
+      "sla_days": null,
+      "description": "Neither Supabase client nor Gemini HTTP client implement certificate pinning. MITM attacks possible on compromised networks with trusted CA.",
+      "remediation": [
+        "Evaluate risk appetite for rural users on potentially insecure networks",
+        "Consider http_certificate_pinning package or custom HttpClient with pinned certs"
+      ]
+    },
+    {
+      "id": "REVIEW-013",
+      "severity": "info",
+      "title": "Minimal Test Coverage",
+      "owasp": null,
+      "cwe": null,
+      "file": "test/widget_test.dart",
+      "function": null,
+      "line": null,
+      "sla_days": null,
+      "description": "Single smoke test with no business logic coverage. Auth flows, sync service, Gemini client, routing, and SQLite migrations have zero test coverage. Estimated coverage: <5%.",
+      "remediation": [
+        "Add unit tests for SyncService, LocalStore, ClientGeminiClient, AuthController",
+        "Add widget tests for LoginScreen error states",
+        "Target 60%+ coverage for service layer"
+      ]
+    },
+    {
+      "id": "REVIEW-014",
+      "severity": "info",
+      "title": "unawaited Future Without Error Handling in initState",
+      "owasp": null,
+      "cwe": "CWE-390",
+      "file": "lib/main.dart",
+      "function": "_MyAppState.initState()",
+      "line": "51",
+      "sla_days": null,
+      "description": "unawaited(syncNow(...)) silently discards exceptions. syncNow() handles errors internally, but this is an implicit contract not enforced by type safety.",
+      "remediation": [
+        "Chain .catchError((e) => debugPrint('Sync startup error: $e')) for unexpected exceptions"
+      ]
+    }
+  ],
+  "remediation_roadmap": {
+    "sprint_urgent_24_72h": ["REVIEW-001", "REVIEW-006"],
+    "sprint_short_7_14d": ["REVIEW-002", "REVIEW-003", "REVIEW-004", "REVIEW-005"],
+    "sprint_regular_30d": ["REVIEW-007", "REVIEW-008", "REVIEW-009", "REVIEW-010", "REVIEW-013", "REVIEW-014"]
+  }
+}

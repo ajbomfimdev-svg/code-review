@@ -1,0 +1,13 @@
+{
+  "name": "opensquad-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "preview:web": "npm --prefix web run preview"
+  },
+  "dependencies": {
+    "playwright": "^1.58.2"
+  }
+}

@@ -1,0 +1,5 @@
+id,name,title,icon,execution,path
+carlos-critico,Carlos Crítico,Static Code Analyst,🔍,inline,./agents/carlos-critico.agent.md
+bruno-browser,Bruno Browser,Dynamic Web App Tester,🌐,subagent,./agents/bruno-browser.agent.md
+renata-relatorio,Renata Relatório,Report Compiler,📋,inline,./agents/renata-relatorio.agent.md
+vera-veredito,Vera Veredito,Quality Reviewer,✅,inline,./agents/vera-veredito.agent.md

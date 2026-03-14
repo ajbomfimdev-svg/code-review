@@ -1,0 +1,27 @@
+id: code-review
+name: "Code Review Squad"
+description: |
+  Multi-agent squad for modular code analysis and web application testing.
+  The user selects one review type per execution (UI/UX, Funcional, or Segurança),
+  generating focused, lightweight reports. Run multiple passes for full coverage.
+  Covers OWASP Top 10:2025, code quality metrics, UX/UI testing, and multi-format output.
+version: "1.0.0"
+created: "2026-03-13"
+company: fraktal
+mode: economico
+
+investigation:
+  enriched: false
+
+skills:
+  - playwright
+
+data:
+  - pipeline/data/research-brief.md
+  - pipeline/data/domain-framework.md
+  - pipeline/data/quality-criteria.md
+  - pipeline/data/output-examples.md
+  - pipeline/data/anti-patterns.md
+
+pipeline:
+  entry: pipeline/pipeline.yaml

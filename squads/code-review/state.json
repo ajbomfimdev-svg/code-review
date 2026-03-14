@@ -1,0 +1,59 @@
+{
+  "squad": "code-review",
+  "status": "completed",
+  "step": {
+    "current": 7,
+    "total": 7,
+    "label": "Step 07 \u2014 Final Approval"
+  },
+  "agents": [
+    {
+      "id": "carlos-critico",
+      "name": "Carlos Critico",
+      "icon": "\ud83d\udd0d",
+      "status": "done",
+      "deliverTo": null,
+      "desk": {
+        "col": 1,
+        "row": 1
+      }
+    },
+    {
+      "id": "bruno-browser",
+      "name": "Bruno Browser",
+      "icon": "\ud83c\udf10",
+      "status": "idle",
+      "deliverTo": null,
+      "desk": {
+        "col": 2,
+        "row": 1
+      }
+    },
+    {
+      "id": "renata-relatorio",
+      "name": "Renata Relatorio",
+      "icon": "\ud83d\udccb",
+      "status": "done",
+      "deliverTo": null,
+      "desk": {
+        "col": 1,
+        "row": 2
+      }
+    },
+    {
+      "id": "vera-veredito",
+      "name": "Vera Veredito",
+      "icon": "\u2705",
+      "status": "done",
+      "deliverTo": null,
+      "desk": {
+        "col": 2,
+        "row": 2
+      }
+    }
+  ],
+  "handoff": null,
+  "startedAt": "2026-03-13T22:43:29.000Z",
+  "updatedAt": "2026-03-14T01:52:00.693116Z",
+  "completedAt": "2026-03-14T02:19:46.791309Z"
+}
